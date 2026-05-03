@@ -225,7 +225,7 @@ The demo video should show:
 - Kafka server logs showing published/consumed location events
 - Processor logs showing history records being stored
 
-Demo video link: `TODO: add YouTube unlisted demo link`
+Demo video link: [https://youtu.be/rwfq_1018S0](https://youtu.be/rwfq_1018S0)
 
 Live deployed link: `Not provided. Deployment is optional in the assignment and requires VPS/free cloud capacity for Kafka + Keycloak.`
 
