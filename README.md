@@ -118,6 +118,8 @@ Open [http://localhost:5173](http://localhost:5173).
 
 ## Deployment
 
+Live deployment is optional for this assignment (`if possible`). This project includes Kafka and Keycloak, so a full public deployment needs a VPS or another platform that supports multiple long-running stateful services. Because no paid infrastructure is assumed, the submitted demo can be run and verified locally with Docker Compose.
+
 The repository includes a VPS-friendly production deployment using Docker Compose and Caddy:
 
 - `Dockerfile` builds the web, server and processor images.
@@ -152,6 +154,12 @@ https://your-domain.com
 ```
 
 Browser geolocation generally requires HTTPS outside localhost, so the Caddy TLS proxy is important for the deployed demo.
+
+For this submission, if no VPS/free cloud capacity is available:
+
+```text
+Live deployed link: Not provided. The project requires Kafka + Keycloak infrastructure, and the full working system is demonstrated locally in the YouTube demo.
+```
 
 ## OIDC Auth Setup
 
@@ -217,9 +225,9 @@ The demo video should show:
 - Kafka server logs showing published/consumed location events
 - Processor logs showing history records being stored
 
-Demo video link: `TODO: add YouTube unlisted link`
+Demo video link: `TODO: add YouTube unlisted demo link`
 
-Live deployed link: `TODO: add deployed URL if available`
+Live deployed link: `Not provided. Deployment is optional in the assignment and requires VPS/free cloud capacity for Kafka + Keycloak.`
 
 Public GitHub repository: `TODO: add repository URL`
 
@@ -231,3 +239,4 @@ Public GitHub repository: `TODO: add repository URL`
 - Persistence is simulated with JSONL to keep setup lightweight; a production version should use a database such as PostgreSQL with partitioning or retention policies.
 - OpenStreetMap tile usage is suitable for demos; production should use a proper tile provider plan.
 - Kafka auto-topic creation is enabled in Docker Compose for easier local setup.
+- Live deployment is not required by the assignment wording and is not included unless suitable free VPS/cloud capacity is available.
