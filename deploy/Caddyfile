@@ -1,0 +1,25 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$PUBLIC_HOSTNAME} {
+	encode gzip
+
+	handle /auth/* {
+		reverse_proxy keycloak:8080
+	}
+
+	handle /socket.io/* {
+		reverse_proxy server:4000
+	}
+
+	handle /health {
+		reverse_proxy server:4000
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

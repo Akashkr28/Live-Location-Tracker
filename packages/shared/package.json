@@ -1,0 +1,10 @@
+{
+  "name": "@live-location/shared",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "build": "node --check src/index.js",
+    "lint": "node --check src/index.js"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "live-location-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Real-time authenticated live location tracking with Socket.IO, Kafka and Leaflet.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm-run-all --parallel dev:server dev:worker dev:web",
+    "dev:server": "npm --workspace apps/server run dev",
+    "dev:worker": "npm --workspace apps/processor run dev",
+    "dev:web": "npm --workspace apps/web run dev",
+    "build": "npm --workspaces run build",
+    "lint": "npm --workspaces run lint",
+    "start": "npm --workspace apps/server run start",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "npm-run-all": "^4.1.5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

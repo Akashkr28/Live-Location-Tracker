@@ -1,0 +1,11 @@
+node_modules
+apps/*/node_modules
+apps/web/dist
+apps/processor/data
+.env
+.env.*
+!.env.example
+!.env.production.example
+.git
+.DS_Store
+*.log

@@ -1,0 +1,95 @@
+services:
+  web:
+    build:
+      context: .
+      target: web
+      args:
+        VITE_API_URL: https://${PUBLIC_HOSTNAME}
+        VITE_SOCKET_URL: https://${PUBLIC_HOSTNAME}
+        VITE_OIDC_AUTHORITY: https://${PUBLIC_HOSTNAME}/auth/realms/live-location
+        VITE_OIDC_CLIENT_ID: live-location-web
+        VITE_OIDC_REDIRECT_URI: https://${PUBLIC_HOSTNAME}
+        VITE_OIDC_POST_LOGOUT_REDIRECT_URI: https://${PUBLIC_HOSTNAME}
+        VITE_LOCATION_INTERVAL_MS: ${VITE_LOCATION_INTERVAL_MS:-5000}
+    depends_on:
+      - server
+      - keycloak
+    environment:
+      PUBLIC_HOSTNAME: ${PUBLIC_HOSTNAME}
+      ACME_EMAIL: ${ACME_EMAIL}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+
+  server:
+    build:
+      context: .
+      target: server
+    depends_on:
+      - kafka
+      - keycloak
+    environment:
+      PORT: 4000
+      CLIENT_ORIGIN: https://${PUBLIC_HOSTNAME}
+      KAFKA_BROKERS: kafka:9092
+      KAFKA_CLIENT_ID: live-location-tracker
+      KAFKA_LOCATION_TOPIC: location-updates
+      OIDC_ISSUER: https://${PUBLIC_HOSTNAME}/auth/realms/live-location
+      OIDC_AUDIENCE: live-location-api
+      STALE_USER_MS: ${STALE_USER_MS:-30000}
+    restart: unless-stopped
+
+  processor:
+    build:
+      context: .
+      target: processor
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_BROKERS: kafka:9092
+      KAFKA_CLIENT_ID: live-location-tracker
+      KAFKA_LOCATION_TOPIC: location-updates
+      HISTORY_STORE_PATH: /data/location-history.jsonl
+    volumes:
+      - processor_data:/data
+    restart: unless-stopped
+
+  kafka:
+    image: apache/kafka:3.7.2
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0
+    command: start-dev --import-realm --http-relative-path /auth --proxy-headers xforwarded
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_HOSTNAME: https://${PUBLIC_HOSTNAME}/auth
+      KC_HTTP_ENABLED: "true"
+    volumes:
+      - ./infra/keycloak:/opt/keycloak/data/import:ro
+      - keycloak_data:/opt/keycloak/data
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:
+  processor_data:
+  keycloak_data:
